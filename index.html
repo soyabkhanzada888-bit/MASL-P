@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>प्रधानाचार्य पैनल - विद्यालय प्रबंधन</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0f2027; --secondary: #203a43; --accent: #2c5364; --btn: #ff9a44; }
+        body { font-family: 'Mukta', sans-serif; background: #e0e5ec; margin: 0; padding: 0; }
+        header { background: linear-gradient(to right, var(--primary), var(--secondary), var(--accent)); color: white; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 250px 1fr; gap: 30px; }
+        .sidebar { background: #e0e5ec; padding: 20px; border-radius: 15px; box-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5); height: fit-content; }
+        .menu-btn { width: 100%; padding: 15px; margin-bottom: 10px; background: transparent; border: 2px solid var(--accent); border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; color: var(--primary); transition: 0.3s; font-family: 'Mukta'; }
+        .menu-btn.active, .menu-btn:hover { background: var(--accent); color: white; }
+        .panel-box { background: #e0e5ec; padding: 30px; border-radius: 15px; box-shadow: 9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.5); display: none; }
+        .active-panel { display: block; }
+        label { font-weight: 600; display: block; margin-bottom: 5px; color: var(--primary); margin-top: 15px;}
+        input, select { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #f0f3f5; box-shadow: inset 5px 5px 10px #cbced1, inset -5px -5px 10px #ffffff; box-sizing: border-box; font-family: 'Mukta'; outline: none; }
+        .btn-3d { background: linear-gradient(135deg, #ff9a44, #fc6076); color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Mukta'; margin-top: 20px; width:100%;}
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 10px; overflow: hidden; }
+        th, td { border-bottom: 1px solid #ddd; padding: 12px; text-align: left; } th { background: var(--secondary); color: white; }
+        .stu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+        .stu-card { background: var(--primary); color: white; padding: 15px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+        .stu-card:hover { transform: translateY(-5px); background: var(--btn); }
+        .chart-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .graph-box { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .data-label { background: #f0f4f8; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 14px; font-weight: bold; color: var(--primary); text-align: center; display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 5px; }
+        .alert-box { background: #ffebee; border-left: 5px solid #f44336; padding: 15px; margin-bottom: 20px; border-radius: 8px; font-weight: bold; color:#d32f2f; font-size: 18px; text-align: center;}
+    </style>
+</head>
+<body>
+    <header><h1>🏢 प्रधानाचार्य नियंत्रण कक्ष</h1></header>
+
+    <div class="container">
+        <div class="sidebar">
+            <button class="menu-btn active" onclick="switchTab('manage-student', this)">👨‍🎓 छात्र प्रबंधन</button>
+            <button class="menu-btn" onclick="switchTab('manage-staff', this)">👨‍🏫 स्टाफ प्रबंधन</button>
+            <button class="menu-btn" onclick="switchTab('academic-report', this)">📊 विद्यालय रिपोर्ट</button>
+            <button class="menu-btn" onclick="switchTab('diary-view', this)">📅 कक्षा डायरी</button>
+        </div>
+
+        <div>
+            <!-- Manage Students -->
+            <div id="manage-student" class="panel-box active-panel">
+                <h2>👨‍🎓 छात्र जोड़ें / अपडेट करें</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div><label>छात्र का नाम</label><input type="text" id="stuName"></div>
+                    <div><label>पिता का नाम</label><input type="text" id="stuFather"></div>
+                    <div><label>कक्षा</label>
+                        <select id="stuClass"><option>कक्षा 5</option><option>कक्षा 6</option><option>कक्षा 7</option><option>कक्षा 8</option><option>कक्षा 9</option><option selected>कक्षा 10</option><option>कक्षा 11</option><option>कक्षा 12</option></select>
+                    </div>
+                </div>
+                <button class="btn-3d" id="saveStuBtn" onclick="saveStudent()">डेटा सेव करें</button>
+                
+                <h3 style="margin-top: 40px;">छात्र सूची</h3>
+                <select id="filterClass" onchange="renderTables()" style="width: 50%;"><option value="All">सभी कक्षाएं दिखाएं</option><option>कक्षा 5</option><option>कक्षा 10</option><option>कक्षा 12</option></select>
+                <div style="overflow-x:auto;"><table><thead><tr><th>नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>एक्शन</th></tr></thead><tbody id="studentTable"></tbody></table></div>
+            </div>
+
+            <!-- Manage Staff -->
+            <div id="manage-staff" class="panel-box">
+                <h2>👨‍🏫 शिक्षक / क्लास टीचर जोड़ें</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div><label>शिक्षक का नाम</label><input type="text" id="staffName"></div>
+                    <div><label>लॉगिन ID</label><input type="text" id="staffUserId"></div>
+                    <div><label>पासवर्ड</label><input type="text" id="staffPass"></div>
+                    <div><label>शिक्षक का रोल (क्लास टीचर?)</label>
+                        <select id="staffRole">
+                            <option value="">-- केवल विषय अध्यापक --</option>
+                            <option value="कक्षा 5">क्लास टीचर - कक्षा 5</option>
+                            <option value="कक्षा 6">क्लास टीचर - कक्षा 6</option>
+                            <option value="कक्षा 7">क्लास टीचर - कक्षा 7</option>
+                            <option value="कक्षा 8">क्लास टीचर - कक्षा 8</option>
+                            <option value="कक्षा 9">क्लास टीचर - कक्षा 9</option>
+                            <option value="कक्षा 10">क्लास टीचर - कक्षा 10</option>
+                            <option value="कक्षा 11">क्लास टीचर - कक्षा 11</option>
+                            <option value="कक्षा 12">क्लास टीचर - कक्षा 12</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn-3d" id="saveStaffBtn" onclick="saveStaff()">डेटा सेव करें</button>
+                <h3 style="margin-top: 40px;">स्टाफ सूची</h3>
+                <div style="overflow-x:auto;"><table><thead><tr><th>नाम</th><th>लॉगिन ID</th><th>क्लास टीचर</th><th>एक्शन</th></tr></thead><tbody id="staffTable"></tbody></table></div>
+            </div>
+
+            <!-- Academic Report (Old Style) -->
+            <div id="academic-report" class="panel-box">
+                <h2>📊 छात्र की विस्तृत रिपोर्ट देखें</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: white; padding: 20px; border-radius: 10px;">
+                    <div><label>1. कक्षा चुनें</label><select id="repClass"><option value="">-- चुनें --</option><option>कक्षा 5</option><option>कक्षा 10</option><option>कक्षा 12</option></select></div>
+                    <div><label>2. विषय चुनें</label><select id="repSubject"><option value="">-- चुनें --</option><option>हिंदी</option><option>अंग्रेजी</option><option>गणित</option><option>विज्ञान</option></select></div>
+                </div>
+                <button class="btn-3d" onclick="showStudentGrid()">छात्रों की सूची दिखाएं</button>
+
+                <div id="studentGridArea" style="display:none; margin-top:30px;">
+                    <h3>3. रिपोर्ट देखने के लिए छात्र के नाम पर क्लिक करें:</h3><div id="stuGrid" class="stu-grid"></div>
+                </div>
+
+                <div id="reportDetailArea" style="display:none; margin-top:30px; background: white; padding: 20px; border-radius: 10px; border: 2px solid var(--primary);">
+                    <h3 id="reportStuTitle" style="color: var(--primary); text-align: center; border-bottom: 2px solid #eee; padding-bottom:10px;"></h3>
+                    <div id="pSmartSuggestion" class="alert-box" style="display:none;"></div>
+                    <div id="reportGraphs" class="chart-container">
+                        <div class="graph-box"><h4 style="text-align:center;">मुख्य परीक्षाएं</h4><canvas id="pMainChart"></canvas><div id="pMainMarksData" class="data-label"></div></div>
+                        <div class="graph-box"><h4 style="text-align:center;">प्री-बोर्ड / अन्य टेस्ट</h4><canvas id="pTestChart"></canvas><div id="pPreboardTableArea" style="display:none; margin-top:20px;"><table><thead><tr><th>टेस्ट</th><th>अंक</th></tr></thead><tbody id="pPreboardTableBody"></tbody></table></div></div>
+                    </div>
+                    <h3 style="margin-top: 30px; color: var(--primary);">📋 मुख्य परीक्षाओं की पूरी मार्कशीट</h3>
+                    <div style="overflow-x:auto;"><table><thead><tr><th>विषय</th><th>1st Test</th><th>2nd Test</th><th>Half Yearly</th><th>3rd Test</th><th>Yearly</th><th>Total</th></tr></thead><tbody id="pMarksTableBody"></tbody></table></div>
+                </div>
+            </div>
+
+            <!-- Diary View (Old Style) -->
+            <div id="diary-view" class="panel-box">
+                <h2>📅 कक्षा डायरी मॉनिटरिंग</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; background: white; padding: 20px; border-radius: 10px;">
+                    <div><label>1. कक्षा</label><select id="dClass" onchange="loadDMonths()"><option value="">-- चुनें --</option><option>कक्षा 5</option><option>कक्षा 10</option><option>कक्षा 12</option></select></div>
+                    <div><label>2. महीना</label><select id="dMonth" onchange="loadDSubjects()"><option value="">-- चुनें --</option></select></div>
+                    <div><label>3. विषय</label><select id="dSubject"><option value="">-- चुनें --</option></select></div>
+                </div>
+                <button class="btn-3d" onclick="viewClassDiary()">डायरी टेबल देखें</button>
+                <div id="diaryResultArea" style="display:none; margin-top: 20px; overflow-x:auto;"><table><thead><tr><th>दिनांक</th><th>विषय</th><th>आज क्या पढ़ाया?</th></tr></thead><tbody id="diaryTableBody"></tbody></table></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyB5bxIONb--C3VeGFmPUBPYIs26QnHQtd4", authDomain: "update-2be8b.firebaseapp.com", databaseURL: "https://update-2be8b-default-rtdb.firebaseio.com", projectId: "update-2be8b", storageBucket: "update-2be8b.firebasestorage.app", messagingSenderId: "264595421693", appId: "1:264595421693:web:388a12c27ffdf1ff060194" };
+        const app = initializeApp(firebaseConfig); const db = getDatabase(app);
+
+        let students = [], staff = [], marksDb = [], pbDb = [], diaryDb = []; let chartP1, chartP2;
+
+        onValue(ref(db, 'students'), (snap) => { students = Object.values(snap.val() || {}).filter(x=>x); window.renderTables(); });
+        onValue(ref(db, 'staff'), (snap) => { staff = Object.values(snap.val() || {}).filter(x=>x); window.renderTables(); });
+        onValue(ref(db, 'marks'), (snap) => { marksDb = Object.values(snap.val() || {}).filter(x=>x); });
+        onValue(ref(db, 'preboard'), (snap) => { pbDb = Object.values(snap.val() || {}).filter(x=>x); });
+        onValue(ref(db, 'diary'), (snap) => { diaryDb = Object.values(snap.val() || {}).filter(x=>x); });
+
+        window.switchTab = function(id, btn) { document.querySelectorAll('.panel-box').forEach(el => el.classList.remove('active-panel')); document.querySelectorAll('.menu-btn').forEach(el => el.classList.remove('active')); document.getElementById(id).classList.add('active-panel'); btn.classList.add('active'); };
+
+        window.saveStudent = function() { let id=Date.now().toString(), n=document.getElementById('stuName').value.trim(), f=document.getElementById('stuFather').value.trim(), c=document.getElementById('stuClass').value; if(!n||!f)return; document.getElementById('saveStuBtn').innerText="Saving..."; set(ref(db, 'students/'+id), {id, name:n, father:f, cls:c}).then(()=>{alert("सेव!"); document.getElementById('stuName').value=''; document.getElementById('stuFather').value=''; document.getElementById('saveStuBtn').innerText="डेटा सेव करें";}); };
+
+        window.saveStaff = function() { let id=Date.now().toString(), n=document.getElementById('staffName').value.trim(), u=document.getElementById('staffUserId').value.trim(), p=document.getElementById('staffPass').value.trim(), role=document.getElementById('staffRole').value; if(!n||!u||!p)return; document.getElementById('saveStaffBtn').innerText="Saving..."; set(ref(db, 'staff/'+id), {id, name:n, userId:u, pass:p, classTeacherRole:role}).then(()=>{alert("सेव!"); document.getElementById('staffName').value=''; document.getElementById('staffUserId').value=''; document.getElementById('staffPass').value=''; document.getElementById('saveStaffBtn').innerText="डेटा सेव करें";}); };
+
+        window.renderTables = function() { let f = document.getElementById('filterClass').value; let ds = f === 'All' ? students : students.filter(s => s.cls === f); document.getElementById('studentTable').innerHTML = ds.map(s => `<tr><td>${s.name}</td><td>${s.father}</td><td>${s.cls}</td><td><button style="background:red; color:white; border:none; padding:5px; cursor:pointer;" onclick="delS('${s.id}')">Del</button></td></tr>`).join(''); document.getElementById('staffTable').innerHTML = staff.map(s => `<tr><td>${s.name}</td><td>${s.userId}</td><td>${s.classTeacherRole || 'Subject Teacher'}</td><td><button style="background:red; color:white; border:none; padding:5px; cursor:pointer;" onclick="delT('${s.id}')">Del</button></td></tr>`).join(''); };
+        window.delS = function(id) { if(confirm("हटाएं?")) remove(ref(db, 'students/'+id)); }; window.delT = function(id) { if(confirm("हटाएं?")) remove(ref(db, 'staff/'+id)); };
+
+        // OLD REPORT LOGIC
+        window.showStudentGrid = function() { let cls = document.getElementById('repClass').value, sub = document.getElementById('repSubject').value; if(!cls || !sub) return alert("चुनें!"); let classStus = students.filter(s => s.cls === cls); let grid = document.getElementById('stuGrid'); document.getElementById('reportDetailArea').style.display = 'none'; if(!classStus.length) grid.innerHTML = "<p>छात्र नहीं हैं।</p>"; else classStus.forEach(s => grid.innerHTML += `<div class="stu-card" onclick="openStudentReport('${s.id}', '${s.name}', '${sub}')">${s.name}<br><small>(${s.father})</small></div>`); document.getElementById('studentGridArea').style.display = 'block'; };
+
+        window.openStudentReport = function(stuId, stuName, subject) {
+            document.getElementById('reportDetailArea').style.display = 'block'; document.getElementById('reportStuTitle').innerText = `विद्यार्थी: ${stuName} | विषय: ${subject}`;
+            let myMarks = marksDb.filter(m => m.stuId == stuId); let minPerc = 100; let weakestSubject = "";
+            myMarks.forEach(m => { let maxT = Number(m.m1||0)+Number(m.m2||0)+Number(m.mhy||0)+Number(m.m3||0)+Number(m.my||0); let obtT = Number(m.o1||0)+Number(m.o2||0)+Number(m.ohy||0)+Number(m.o3||0)+Number(m.oy||0); if(maxT>0){ let perc=(obtT/maxT)*100; if(perc<minPerc){ minPerc=perc; weakestSubject=m.subject; } } });
+            let sugBox = document.getElementById('pSmartSuggestion'); if(weakestSubject && minPerc < 60) { sugBox.style.display = 'block'; sugBox.innerText = `⚠️ ध्यान दें: ${stuName} का प्रदर्शन "${weakestSubject}" विषय में बहुत कमज़ोर है (${minPerc.toFixed(1)}%)।`; } else { sugBox.style.display = 'none'; }
+            let mData = marksDb.find(m => m.stuId == stuId && m.subject == subject); if(chartP1) chartP1.destroy(); if(chartP2) chartP2.destroy();
+            if(mData) { let perc = [(mData.o1/mData.m1)*100||0, (mData.o2/mData.m2)*100||0, (mData.ohy/mData.mhy)*100||0, (mData.o3/mData.m3)*100||0, (mData.oy/mData.my)*100||0]; chartP1 = new Chart(document.getElementById('pMainChart').getContext('2d'), { type: 'bar', data: { labels: ['1st', '2nd', 'HY', '3rd', 'Yearly'], datasets: [{ label: 'प्राप्त %', data: perc, backgroundColor: ['#4caf50', '#ffeb3b', '#f44336', '#2196f3', '#9c27b0'] }] }, options:{events:[]} }); document.getElementById('pMainMarksData').innerHTML = `<div>1st: ${mData.o1||0}/${mData.m1}</div> <div>2nd: ${mData.o2||0}/${mData.m2}</div> <div>HY: ${mData.ohy||0}/${mData.mhy}</div> <div>3rd: ${mData.o3||0}/${mData.m3}</div> <div>Yr: ${mData.oy||0}/${mData.my}</div>`; } else { chartP1 = new Chart(document.getElementById('pMainChart').getContext('2d'), { type: 'bar', data: { labels: ['No Data'], datasets: [{ data: [0] }] } }); document.getElementById('pMainMarksData').innerHTML = ""; }
+            let myPb = pbDb.filter(p => p.stuId == stuId && p.subject == subject); let pbTableDiv = document.getElementById('pPreboardTableArea'); let pbTbody = document.getElementById('pPreboardTableBody');
+            if(myPb.length) { chartP2 = new Chart(document.getElementById('pTestChart').getContext('2d'), { type: 'pie', data: { labels: myPb.map(p=>p.test), datasets: [{ data: myPb.map(p=>p.obt), backgroundColor: ['#ff9a44', '#fc6076', '#1e3c72', '#4caf50'] }] } }); pbTbody.innerHTML = myPb.map(p => `<tr><td style="font-weight:bold;">${p.test}</td><td style="color:green; font-weight:bold;">${p.obt} / ${p.max}</td></tr>`).join(''); pbTableDiv.style.display = 'block'; } else { chartP2 = new Chart(document.getElementById('pTestChart').getContext('2d'), { type: 'pie', data: { labels: ['No Data'], datasets: [{data: [1], backgroundColor: ['#eee']}] }}); pbTableDiv.style.display = 'none'; }
+            document.getElementById('pMarksTableBody').innerHTML = myMarks.map(m => `<tr><td>${m.subject}</td><td>${m.o1||0}/${m.m1}</td><td>${m.o2||0}/${m.m2}</td><td>${m.ohy||0}/${m.mhy}</td><td>${m.o3||0}/${m.m3}</td><td>${m.oy||0}/${m.my}</td><td style="color:green; font-weight:bold;">${m.total}</td></tr>`).join('');
+        };
+
+        window.loadDMonths = function() { let cls = document.getElementById('dClass').value; document.getElementById('dMonth').innerHTML = '<option value="">-- चुनें --</option>' + [...new Set(diaryDb.filter(d => d.cls === cls).map(d => d.month))].map(m => `<option value="${m}">${m}</option>`).join(''); document.getElementById('dSubject').innerHTML = '<option value="">-- पहले महीना चुनें --</option>'; };
+        window.loadDSubjects = function() { let cls = document.getElementById('dClass').value, mo = document.getElementById('dMonth').value; document.getElementById('dSubject').innerHTML = '<option value="">-- चुनें --</option><option value="All">सभी विषय</option>' + [...new Set(diaryDb.filter(d => d.cls === cls && d.month === mo).map(d => d.subject))].map(sub => `<option value="${sub}">${sub}</option>`).join(''); };
+        window.viewClassDiary = function() { let cls = document.getElementById('dClass').value, mo = document.getElementById('dMonth').value, sub = document.getElementByI
